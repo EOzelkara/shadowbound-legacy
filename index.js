@@ -40,15 +40,21 @@ const {
 } = require('./skills');
 
 /**
- * IP:Port bilgisini ayrıştırır.
+ * IP:Port bilgisini ayrıştırır. Port yazılmazsa 25565 kullanılır.
  * @param {string} address
- * @returns {{ host: string, port: number }}
+ * @returns {{ host: string, port: number } | { error: string }}
  */
 function parseServerAddress(address) {
   const parts = address.split(':');
-  const host = (parts[0] || 'localhost').trim();
-  const parsedPort = parseInt(parts[1], 10);
-  const port = Number.isNaN(parsedPort) ? 25565 : parsedPort;
+  const host = parts[0].trim();
+  if (!host) {
+    return { error: 'Sunucu adı boş olamaz. Örnek: localhost:25565' };
+  }
+  const portText = parts.length > 1 ? parts.slice(1).join(':').trim() : '25565';
+  const port = Number(portText);
+  if (!/^\d+$/.test(portText) || port < 1 || port > 65535) {
+    return { error: `Geçersiz port: "${portText}". 1 ile 65535 arasında bir sayı yazın.` };
+  }
   return { host, port };
 }
 
@@ -115,12 +121,16 @@ async function main() {
 
   const versionInput = await askQuestion('1. Minecraft Sürümü (auto = Otomatik, örn: 1.21.4, 1.21.11, 26.1)', 'auto');
   const username = await askQuestion('2. Bot Kullanıcı Adı (Username)', 'ShadowBot');
-  const serverInput = await askQuestion('3. Sunucu IP Adresi ve Portu', 'localhost:25565');
+  let serverAddress;
+  do {
+    serverAddress = parseServerAddress(await askQuestion('3. Sunucu IP Adresi ve Portu', 'localhost:25565'));
+    if (serverAddress.error) log('BAĞLANTI', serverAddress.error, 'red');
+  } while (serverAddress.error);
   const ownerName = await askQuestion('4. Uzaktan Kontrol Sahibi (Oyun içi Nick)', 'Efe');
 
   const isAutoVersion = versionInput.toLowerCase() === 'auto' || versionInput.toLowerCase() === 'otomatik';
   const botVersion = isAutoVersion ? false : versionInput;
-  const { host, port } = parseServerAddress(serverInput);
+  const { host, port } = serverAddress;
   log('BAĞLANTI', `${host}:${port} (${isAutoVersion ? 'Otomatik Sürüm' : versionInput}) sunucusuna "${username}" olarak bağlanılıyor...`, 'yellow');
 
   let bot;
