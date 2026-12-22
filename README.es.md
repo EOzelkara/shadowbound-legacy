@@ -65,6 +65,7 @@ start.bat     package.json
 - Úsalo solo en servidores que permitan bots.
 - Los comandos, las respuestas y el panel están en turco.
 - Entra sin cuenta de Microsoft, por lo que necesita un servidor en modo sin conexión.
+- Al propietario solo se le reconoce por el nombre y, en un servidor en modo sin conexión, cualquiera puede entrar con ese nombre y dar órdenes al bot. Úsalo solo en servidores de confianza y no des permisos de operador (op) al bot, aunque entonces la búsqueda con `/locate` no funcione.
 - La búsqueda con `/locate` necesita permisos de operador.
 - Todavía no hay pruebas automáticas.
 

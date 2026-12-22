@@ -65,6 +65,7 @@ start.bat     package.json
 - Nur auf Servern verwenden, die Bots erlauben.
 - Befehle, Antworten und Bedienoberfläche sind auf Türkisch.
 - Der Bot meldet sich ohne Microsoft-Konto an und braucht einen Server im Offline-Modus.
+- Der Besitzer wird nur am Namen erkannt, und auf einem Server im Offline-Modus kann jeder mit diesem Namen beitreten und dem Bot Befehle geben. Nutze ihn nur auf Servern, denen du vertraust, und gib dem Bot keine Operatorrechte (op), auch wenn die Suche mit `/locate` dann nicht funktioniert.
 - Die Suche mit `/locate` benötigt Operatorrechte.
 - Es gibt noch keine automatischen Tests.
 

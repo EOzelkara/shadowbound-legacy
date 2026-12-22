@@ -65,6 +65,7 @@ start.bat     package.json
 - Yalnızca botlara izin veren sunucularda kullan.
 - Komutlar, yanıtlar ve kontrol paneli Türkçedir.
 - Microsoft girişi yapmadan bağlanır, bu yüzden sunucunun çevrimdışı modda olması gerekir.
+- Sahip yalnızca isminden tanınır; çevrimdışı modlu bir sunucuda herkes bu adla girip bota komut verebilir. Yalnızca güvendiğin sunucuda kullan ve bota yetki (op) verme; bu durumda `/locate` taraması çalışmaz.
 - `/locate` taraması operatör yetkisi ister.
 - Henüz otomatik test yok.
 

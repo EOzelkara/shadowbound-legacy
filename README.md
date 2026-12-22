@@ -65,6 +65,7 @@ start.bat     package.json
 - Use it only on servers that allow bots.
 - Commands, replies and the control panel are in Turkish.
 - It joins without a Microsoft sign-in, so it needs a server in offline mode.
+- The owner is recognised by name only, and on an offline-mode server anyone can join with that name and command the bot. Use it only on servers you trust and do not give the bot operator (op) rights, even though `/locate` scanning will then not work.
 - `/locate` scanning needs operator permission.
 - There are no automated tests yet.
 
