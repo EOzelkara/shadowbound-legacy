@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 22+">
   <img src="https://img.shields.io/badge/Mineflayer-4.39-yellow?style=for-the-badge" alt="Mineflayer 4.39">
   <img src="https://img.shields.io/badge/AI-Ollama%20(local)-purple?style=for-the-badge&logo=ollama&logoColor=white" alt="Local AI with Ollama">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License"></a>
 </p>
 
 <div dir="rtl">
@@ -91,7 +92,7 @@ start.bat     package.json
 
 ## الترخيص
 
-لم يُحدَّد ترخيص بعد. يمكن قراءة الشيفرة، لكن جميع الحقوق محفوظة.
+منشور بموجب [ترخيص MIT](LICENSE).
 
 ---
 

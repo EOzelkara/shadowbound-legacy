@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 22+">
   <img src="https://img.shields.io/badge/Mineflayer-4.39-yellow?style=for-the-badge" alt="Mineflayer 4.39">
   <img src="https://img.shields.io/badge/AI-Ollama%20(local)-purple?style=for-the-badge&logo=ollama&logoColor=white" alt="Local AI with Ollama">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License"></a>
 </p>
 
 Shadowbound Legacy joins a Minecraft server as a player, understands plain-language requests from its owner and carries them out step by step. The language model runs on your own computer through Ollama, so no paid API is needed.
@@ -73,4 +74,4 @@ Made by Efe. AI tools were used while preparing the project and its documentatio
 
 ## License
 
-No license has been chosen yet. The code is public to read, but all rights are reserved.
+Released under the [MIT License](LICENSE).

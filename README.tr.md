@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 22+">
   <img src="https://img.shields.io/badge/Mineflayer-4.39-yellow?style=for-the-badge" alt="Mineflayer 4.39">
   <img src="https://img.shields.io/badge/AI-Ollama%20(local)-purple?style=for-the-badge&logo=ollama&logoColor=white" alt="Local AI with Ollama">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License"></a>
 </p>
 
 Shadowbound Legacy sunucuya bir oyuncu gibi girer, sahibinin günlük dille yazdığı istekleri anlar ve adım adım yapar. Dil modeli Ollama ile kendi bilgisayarında çalışır, ücretli bir API gerekmez.
@@ -73,4 +74,4 @@ Efe tarafından yapıldı. Projenin ve belgelerin hazırlanmasında yapay zekâ 
 
 ## Lisans
 
-Henüz bir lisans seçilmedi. Kod okunabilir, ancak tüm hakları saklıdır.
+Bu proje [MIT Lisansı](LICENSE) ile yayınlanır.
