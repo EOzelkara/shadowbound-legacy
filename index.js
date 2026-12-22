@@ -23,6 +23,7 @@ const {
   detectActionIntent,
   resetHistory,
   cleanChatText,
+  clampNumber,
 } = require('./ai');
 const { runInitialScan, scanPlayers, scanStructures } = require('./scanner');
 const { PhaseManager } = require('./phases');
@@ -277,7 +278,7 @@ async function main() {
       }
       case '!git': {
         const [x, y, z] = args.map(Number);
-        if ([x, y, z].some((n) => Number.isNaN(n))) {
+        if (![x, y, z].every(Number.isFinite)) {
           replyToSource('Kullanım: !git <x> <y> <z>');
           break;
         }
@@ -327,7 +328,7 @@ async function main() {
       }
       case '!kaz': {
         const blockName = args[0];
-        const count = Math.max(1, parseInt(args[1], 10) || 1);
+        const count = clampNumber(parseInt(args[1], 10), 1, 64, 1);
         if (!blockName) {
           replyToSource('Kullanım: !kaz <blok_adi> [adet] (örn: !kaz oak_log 3)');
           break;
@@ -339,7 +340,7 @@ async function main() {
       }
       case '!yap': {
         const itemName = args[0];
-        const count = Math.max(1, parseInt(args[1], 10) || 1);
+        const count = clampNumber(parseInt(args[1], 10), 1, 64, 1);
         if (!itemName) {
           replyToSource('Kullanım: !yap <esya_adi> [adet] (örn: !yap oak_planks 4)');
           break;
@@ -351,7 +352,7 @@ async function main() {
       case '!ver': {
         const receiver = args[0];
         const itemName = args[1];
-        const count = Math.max(1, parseInt(args[2], 10) || 1);
+        const count = clampNumber(parseInt(args[2], 10), 1, 64, 1);
         if (!receiver || !itemName) {
           replyToSource('Kullanım: !ver <oyuncu> <esya_adi> [adet]');
           break;

@@ -119,6 +119,16 @@ function cleanChatText(text) {
 }
 
 /**
+ * Modelden veya komuttan gelen sayıyı sonlu ve sınırlar içinde bir tam sayıya çevirir.
+ * Sayı değilse (ya da 0 ise) varsayılan kullanılır.
+ */
+function clampNumber(value, min, max, fallback) {
+  const number = Number(value) || fallback;
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(max, Math.max(min, Math.floor(number)));
+}
+
+/**
  * Ollama chat isteğini güvenli şekilde gönderir.
  */
 async function callOllamaChat(messages, options = {}) {
@@ -470,4 +480,5 @@ module.exports = {
   detectActionIntent,
   resetHistory,
   cleanChatText,
+  clampNumber,
 };

@@ -1,7 +1,7 @@
 const { goals } = require('mineflayer-pathfinder');
 const mcDataLoader = require('minecraft-data');
 const { log } = require('./terminal');
-const { askAgentStep } = require('./ai');
+const { askAgentStep, clampNumber } = require('./ai');
 const {
   safeGoto,
   equipBestArmor,
@@ -121,15 +121,15 @@ class AgentRunner {
         try {
           switch (decision.action) {
             case 'MINE':
-              result = await mineBlockByName(this.bot, a.block || 'any_ore', Number(a.count) || 1, () => this.cancelled);
+              result = await mineBlockByName(this.bot, a.block || 'any_ore', clampNumber(a.count, 1, 64, 1), () => this.cancelled);
               break;
             case 'STAIRCASE_DOWN': {
-              const dug = await digStaircaseDown(this.bot, Number(a.steps) || 8, () => this.cancelled);
+              const dug = await digStaircaseDown(this.bot, clampNumber(a.steps, 1, 64, 8), () => this.cancelled);
               result = `Yeraltına inildi (${dug} blok kazıldı, yeni Y=${Math.round(this.bot.entity.position.y)}).`;
               break;
             }
             case 'EXPLORE': {
-              const dist = Number(a.distance) || 28;
+              const dist = clampNumber(a.distance, 1, 128, 28);
               const angle = Math.random() * Math.PI * 2;
               const tx = Math.round(this.bot.entity.position.x + Math.cos(angle) * dist);
               const tz = Math.round(this.bot.entity.position.z + Math.sin(angle) * dist);
@@ -138,7 +138,7 @@ class AgentRunner {
               break;
             }
             case 'CRAFT':
-              result = await craftItemByName(this.bot, a.item || 'oak_planks', Number(a.count) || 1);
+              result = await craftItemByName(this.bot, a.item || 'oak_planks', clampNumber(a.count, 1, 64, 1));
               break;
             case 'PLACE':
               result = await placeBlockByName(this.bot, a.item || 'crafting_table');
@@ -177,7 +177,7 @@ class AgentRunner {
               break;
             }
             case 'GIVE':
-              result = await giveItemToPlayer(this.bot, a.target || senderName, a.item || '', Number(a.count) || 1);
+              result = await giveItemToPlayer(this.bot, a.target || senderName, a.item || '', clampNumber(a.count, 1, 64, 1));
               break;
             case 'ATTACK': {
               const target = this.bot.players[a.target]?.entity;
