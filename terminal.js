@@ -15,6 +15,11 @@ const COLORS = {
   gray: '\x1b[90m',
 };
 
+// NO_COLOR tanımlıysa veya çıktı terminal değilse renk kodu basılmaz
+if (process.env.NO_COLOR !== undefined || !process.stdout.isTTY) {
+  for (const key of Object.keys(COLORS)) COLORS[key] = '';
+}
+
 let rl = null;
 let promptActive = false;
 
@@ -60,7 +65,7 @@ function log(tag, message, colorKey = 'white') {
   const color = COLORS[colorKey] || COLORS.white;
   const formatted = `${COLORS.gray}[${timeStr}]${COLORS.reset} ${color}[${tag}]${COLORS.reset} ${message}`;
 
-  if (rl && promptActive) {
+  if (rl && promptActive && process.stdout.isTTY) {
     readline.clearLine(process.stdout, 0);
     readline.cursorTo(process.stdout, 0);
     console.log(formatted);
@@ -75,7 +80,7 @@ function log(tag, message, colorKey = 'white') {
  * @param {string} blockText
  */
 function logRaw(blockText) {
-  if (rl && promptActive) {
+  if (rl && promptActive && process.stdout.isTTY) {
     readline.clearLine(process.stdout, 0);
     readline.cursorTo(process.stdout, 0);
     console.log(blockText);
@@ -85,17 +90,51 @@ function logRaw(blockText) {
   }
 }
 
+const BANNER_WIDTH = 70;
+
+/** Değeri en fazla `max` karakter olacak şekilde kısaltır. */
+function shorten(value, max) {
+  const text = String(value);
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+/**
+ * Banttaki tek satırı, sağ kenarı hizalı olacak şekilde kurar.
+ * @param {Array<[string, string]>} parts [renk kodu, metin] çiftleri
+ */
+function bannerRow(parts) {
+  let room = BANNER_WIDTH - 1;
+  let body = '';
+  for (const [color, text] of parts) {
+    const visible = shorten(text, Math.max(room, 1)).slice(0, room);
+    room -= visible.length;
+    body += color ? `${color}${visible}${COLORS.reset}` : visible;
+  }
+  return `${COLORS.cyan}║${COLORS.reset} ${body}${' '.repeat(room)}${COLORS.cyan}║${COLORS.reset}`;
+}
+
 /**
  * Üst durum bandını terminale yazdırır.
  * @param {object} info
  */
 function printStatusBanner(info) {
-  const line = '═'.repeat(68);
+  const line = '═'.repeat(BANNER_WIDTH);
   const banner = [
     `${COLORS.cyan}╔${line}╗${COLORS.reset}`,
-    `${COLORS.cyan}║${COLORS.reset} ${COLORS.bright}SHADOWBOUND BOT KONTROL PANELİ${COLORS.reset} | Bot: ${COLORS.green}${info.username}${COLORS.reset} | Sunucu: ${info.host}:${info.port}`,
-    `${COLORS.cyan}║${COLORS.reset} Aktif Faz: ${COLORS.magenta}${info.phaseName}${COLORS.reset} | Kalan Süre: ${COLORS.yellow}${info.remainingText}${COLORS.reset}`,
-    `${COLORS.cyan}║${COLORS.reset} Komutlar: ${COLORS.gray}!durum | !tara | !faz1 | !faz2 | !faz3 | !cikis | <mesaj>${COLORS.reset}`,
+    bannerRow([[COLORS.bright, 'SHADOWBOUND BOT KONTROL PANELİ']]),
+    bannerRow([
+      ['', 'Bot: '],
+      [COLORS.green, shorten(info.username, 16)],
+      ['', ' | Sunucu: '],
+      ['', `${shorten(info.host, 30)}:${info.port}`],
+    ]),
+    bannerRow([
+      ['', 'Aktif Faz: '],
+      [COLORS.magenta, shorten(info.phaseName, 32)],
+      ['', ' | Kalan Süre: '],
+      [COLORS.yellow, String(info.remainingText)],
+    ]),
+    bannerRow([['', 'Komutlar: '], [COLORS.gray, '!durum | !tara | !faz1 | !faz2 | !faz3 | !cikis | <mesaj>']]),
     `${COLORS.cyan}╚${line}╝${COLORS.reset}`,
   ].join('\n');
   logRaw(banner);
