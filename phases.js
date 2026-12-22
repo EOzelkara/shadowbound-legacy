@@ -1,6 +1,6 @@
 const { goals } = require('mineflayer-pathfinder');
 const { log } = require('./terminal');
-const { generateBossTaunt, resetHistory } = require('./ai');
+const { generateBossTaunt, resetHistory, cleanChatText } = require('./ai');
 
 const MINUTE_MS = 60 * 1000;
 
@@ -206,7 +206,9 @@ class PhaseManager {
     this.phase3TauntTimer = setInterval(async () => {
       if (this.stopped || this.currentPhase !== 3) return;
       const target = this.findNearestPlayer(48);
-      const taunt = await generateBossTaunt(this.bot.username, target ? target.username : 'ölümlüler');
+      const taunt = cleanChatText(
+        await generateBossTaunt(this.bot.username, target ? target.username : 'ölümlüler')
+      );
       if (taunt && !this.stopped && this.currentPhase === 3) {
         try {
           this.bot.chat(taunt);

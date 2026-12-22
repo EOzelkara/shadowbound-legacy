@@ -103,6 +103,22 @@ function formatBotContext(botContext) {
 }
 
 /**
+ * Modelden veya oyuncudan gelen metni sohbete yazmadan önce temizler.
+ * "/" ile başlayan metin sunucuda komut olarak çalışır; bu yüzden baştaki "/" silinir.
+ * Boş dönerse mesaj gönderilmemelidir.
+ * @param {unknown} text
+ * @returns {string}
+ */
+function cleanChatText(text) {
+  if (typeof text !== 'string') return '';
+  return text
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
+    .replace(/^[\s/]+/, '')
+    .slice(0, 220)
+    .trim();
+}
+
+/**
  * Ollama chat isteğini güvenli şekilde gönderir.
  */
 async function callOllamaChat(messages, options = {}) {
@@ -453,4 +469,5 @@ module.exports = {
   decideAutonomousAction,
   detectActionIntent,
   resetHistory,
+  cleanChatText,
 };

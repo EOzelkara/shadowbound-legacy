@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { goals } = require('mineflayer-pathfinder');
 const { log } = require('./terminal');
-const { decideAutonomousAction, generateReply } = require('./ai');
+const { decideAutonomousAction, generateReply, cleanChatText } = require('./ai');
 const { equipBestArmor } = require('./skills');
 
 const MEMORY_PATH = path.join(__dirname, 'memory.json');
@@ -211,8 +211,11 @@ class AutonomousBrain {
       if (this.stopped) return;
 
       if (decision.action === 'SAY' && decision.arg) {
-        this.bot.chat(decision.arg);
-        log('OTONOM-SÖZ', decision.arg, 'cyan');
+        const words = cleanChatText(decision.arg);
+        if (words) {
+          this.bot.chat(words);
+          log('OTONOM-SÖZ', words, 'cyan');
+        }
       } else if (decision.action === 'APPROACH' && decision.arg && this.phaseManager.currentPhase === 1) {
         const target = this.bot.players[decision.arg]?.entity;
         if (target) {
@@ -241,12 +244,13 @@ class AutonomousBrain {
       ? `${player.username} sunucuya geri döndü (daha önce ${known.chats} kez konuştunuz).`
       : `${player.username} sunucuya ilk kez katıldı.`;
 
-    const reply = await generateReply(
+    const rawReply = await generateReply(
       this.phaseManager.currentPhase,
       this.bot.username,
       'SİSTEM',
       `${hint} Ona faza uygun tek cümlelik bir karşılama söyle.`
     );
+    const reply = cleanChatText(rawReply);
     if (reply && !this.stopped) {
       try {
         this.bot.chat(reply);
@@ -267,7 +271,7 @@ class AutonomousBrain {
 
     if (this.phaseManager.currentPhase === 1) {
       try {
-        this.bot.chat(`${attacker.username}, neden vurdun? Ben sadece Efe'nin sadık yardımcısıyım!`);
+        this.bot.chat(cleanChatText(`${attacker.username}, neden vurdun? Ben sadece Efe'nin sadık yardımcısıyım!`));
       } catch (_) {}
     } else if (this.phaseManager.currentPhase >= 2 && (this.advPvp || this.bot.pvp)) {
       try {

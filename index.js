@@ -22,6 +22,7 @@ const {
   diagnoseAndRecoverError,
   detectActionIntent,
   resetHistory,
+  cleanChatText,
 } = require('./ai');
 const { runInitialScan, scanPlayers, scanStructures } = require('./scanner');
 const { PhaseManager } = require('./phases');
@@ -192,10 +193,13 @@ async function main() {
 
     const replyToSource = (text) => {
       if (!text) return;
-      if (sourcePlayer) {
+      const safeText = cleanChatText(text);
+      if (sourcePlayer && safeText) {
         try {
-          bot.chat(text);
-        } catch (_) {}
+          bot.chat(safeText);
+        } catch (err) {
+          log('KOMUT', `Yanıt sohbete yazılamadı: ${err.message}. Bağlantıyı kontrol edin.`, 'yellow');
+        }
       }
       log('KOMUT', text, 'green');
     };
@@ -204,7 +208,9 @@ async function main() {
       case '!yardim': {
         const helpText =
           'Komutlar: !durum | !tara | !faz1..3 | !pvp <mod> | !gel | !takip | !dur | !git <x> <y> <z> | !saldir <nick> | !kac | !kaz <blok> [adet] | !yap <esya> [adet] | !ver <nick> <esya> | !topla | !zirh | !uyu | !envanter | !ayin | !model | !cikis';
-        replyToSource(helpText);
+        // Sabit metin: 220 karakter sınırına takılmaması için doğrudan yazılır
+        if (sourcePlayer) bot.chat(helpText);
+        log('KOMUT', helpText, 'green');
         break;
       }
       case '!pvp': {
@@ -379,7 +385,8 @@ async function main() {
         break;
       }
       case '!soyle': {
-        const text = args.join(' ');
+        // Oyun içinden gelen metin temizlenir, terminale yazılan aynen gider
+        const text = sourcePlayer ? cleanChatText(args.join(' ')) : args.join(' ');
         if (text) {
           bot.chat(text);
           log('BOT -> SOHBET', text, 'green');
@@ -500,10 +507,14 @@ async function main() {
       if (intent === 'TASK') {
         agentRunner
           .runGoal(message, sender, (txt) => {
+            const safeText = cleanChatText(txt);
+            if (!safeText) return;
             try {
-              bot.chat(txt);
-            } catch (_) {}
-            log('AJAN -> SOHBET', txt, 'cyan');
+              bot.chat(safeText);
+            } catch (err) {
+              log('AJAN -> SOHBET', `Mesaj yazılamadı: ${err.message}. Bağlantıyı kontrol edin.`, 'yellow');
+            }
+            log('AJAN -> SOHBET', safeText, 'cyan');
           })
           .catch(async (err) => {
             await autoHealError(err, 'sahip doğal görev');
@@ -517,7 +528,7 @@ async function main() {
 
     try {
       const context = getBotContext(bot);
-      const reply = await generateReply(currentPhase, bot.username, sender, message, context);
+      const reply = cleanChatText(await generateReply(currentPhase, bot.username, sender, message, context));
       if (reply && !phaseManager.stopped) {
         bot.chat(reply);
         log('BOT -> SOHBET', reply, 'cyan');
